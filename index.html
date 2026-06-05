@@ -1,0 +1,914 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Greenway CV Generator</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+
+*{
+    box-sizing:border-box;
+}
+
+html,body{
+    margin:0;
+    padding:0;
+    overflow-x:hidden;
+    background:#ececec;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    display:flex;
+}
+
+/* =========================
+   FORM PANEL
+========================= */
+
+.form-panel{
+    width:320px;
+    background:white;
+    padding:20px;
+    height:100vh;
+    overflow:auto;
+    position:fixed;
+    left:0;
+    top:0;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+    z-index:999;
+}
+
+.form-panel h2{
+    margin-top:0;
+    color:#1e5e2f;
+}
+
+.form-panel input{
+    width:100%;
+    padding:10px;
+    margin-bottom:10px;
+    border:1px solid #ccc;
+    border-radius:6px;
+    font-size:14px;
+}
+
+.form-panel button{
+    width:100%;
+    padding:12px;
+    background:#2b24ff;
+    color:white;
+    border:none;
+    border-radius:6px;
+    font-size:16px;
+    cursor:pointer;
+    margin-top:10px;
+}
+
+/* =========================
+   PAGE
+========================= */
+
+
+.page{
+    width:210mm;
+    height:297mm;
+    margin:0 auto;
+    margin-left:360px;
+    background:#efefef;
+    position:relative;
+    overflow:hidden;
+    flex-shrink:0;
+}
+
+/* IMPORTANT FIX */
+
+.yellow-border{
+    width:100%;
+    height:100%;
+    border:6px solid #ffe000;
+    border-radius:30px;
+    padding:5px;
+    overflow:hidden;
+}
+
+.blue-border{
+    width:100%;
+    height:100%;
+    border:6px solid #2b24ff;
+    border-radius:24px;
+    background:#efefef;
+    padding:10px 14px;
+    position:relative;
+    overflow:hidden;
+}
+
+
+
+/* =========================
+   HEADER
+========================= */
+
+.header{
+    display:flex;
+    align-items:flex-start;
+}
+
+.logo{
+    width:72px;
+    height:72px;
+    object-fit:contain;
+    margin-top:2px;
+}
+
+.company{
+    flex:1;
+    text-align:center;
+    margin-right:70px;
+}
+
+.company h1{
+    margin:0;
+    color:#1e5e2f;
+    font-size:30px;
+    font-weight:900;
+}
+
+.company .sub{
+    margin-top:2px;
+    font-size:11px;
+    font-weight:bold;
+    color:#111;
+}
+
+.company .address{
+    margin-top:2px;
+    color:#d10000;
+    font-size:12px;
+    font-weight:bold;
+}
+
+.company .phone{
+    margin-top:2px;
+    color:#1d3798;
+    font-size:12px;
+    font-weight:bold;
+}
+
+.email-row{
+    display:flex;
+    justify-content:space-between;
+    margin-top:3px;
+    font-size:11px;
+    color:#8c008c;
+    font-weight:bold;
+}
+
+/* BLACK LINE */
+
+.black-line{
+    width:100%;
+    height:2px;
+    background:black;
+    margin-top:6px;
+}
+
+/* TITLE */
+
+
+.title{
+    font-size:22px;
+    margin-top:6px;
+    margin-bottom:6px;
+}
+
+.field{
+    margin-bottom:5px;
+    font-size:13px;
+}
+
+.section-title{
+    margin-top:8px;
+    margin-bottom:5px;
+    font-size:16px;
+}
+
+.photo-box{
+    width:160px;
+    height:185px;
+}
+
+.agent-box{
+    width:160px;
+    height:58px;
+}
+
+.language-wrap{
+    margin-top:8px;
+}
+
+.remark-box{
+    height:90px;
+}
+
+.work{
+    top:-2px;
+}
+
+.work-line{
+    margin-bottom:4px;
+}
+
+
+
+/* MAIN ROW */
+
+.row{
+    display:flex;
+    margin-top:10px;
+}
+
+.left{
+    width:62%;
+}
+
+.right{
+    width:38%;
+    position:relative;
+}
+
+/* FIELD */
+
+.field{
+    display:flex;
+    align-items:flex-end;
+    margin-bottom:7px;
+    font-size:14px;
+}
+
+.label{
+    color:#1e2e9f;
+    font-weight:bold;
+    white-space:nowrap;
+}
+
+.line{
+    flex:1;
+    border-bottom:1px dotted #444;
+    margin-left:6px;
+    min-height:18px;
+    padding-left:8px;
+    font-weight:bold;
+    color:black;
+}
+
+/* PHOTO */
+
+.photo-box{
+    width:170px;
+    height:200px;
+    border:2px solid red;
+    border-radius:14px;
+    position:absolute;
+    top:92px;
+    right:18px;
+    overflow:hidden;
+    background:white;
+}
+
+.photo-box img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+/* AGENT */
+
+.agent-box{
+    width:170px;
+    height:65px;
+    border:2px solid red;
+    border-radius:14px;
+    margin-left:auto;
+    background:white;
+}
+
+/* SECTION TITLE */
+
+.section-title{
+    color:#d10000;
+    font-weight:bold;
+    margin-top:12px;
+    margin-bottom:8px;
+    font-size:18px;
+}
+
+/* LANGUAGE */
+
+.language-wrap{
+    display:flex;
+    margin-top:12px;
+}
+
+.language-box{
+    width:255px;
+    border:2px solid red;
+    border-radius:16px;
+    padding:10px;
+    background:white;
+}
+
+.lang{
+    display:flex;
+    align-items:center;
+    margin-bottom:7px;
+    font-size:13px;
+}
+
+.lang-name{
+    width:72px;
+    color:#2432a0;
+    font-weight:bold;
+}
+
+.checkbox{
+    width:13px;
+    height:13px;
+    border:1px solid #2432a0;
+    display:inline-block;
+    margin-left:5px;
+    margin-right:10px;
+}
+
+/* REMARK */
+
+.remark-box{
+    width:310px;
+    height:100px;
+    border:2px solid red;
+    border-radius:16px;
+    padding:10px;
+    margin-left:18px;
+    background:white;
+}
+
+.remark-title{
+    color:#2c3aa8;
+    font-weight:bold;
+}
+
+/* EDUCATION */
+
+.education{
+    margin-top:14px;
+}
+
+.edu-row{
+    display:flex;
+    align-items:center;
+    margin-bottom:10px;
+}
+
+.edu-label{
+    width:210px;
+    border:2px solid #3842c7;
+    border-radius:6px;
+    padding:5px 10px;
+    background:white;
+    color:#2f3cb0;
+    font-weight:bold;
+    font-size:14px;
+}
+
+.edu-line{
+    flex:1;
+    border:2px solid #3842c7;
+    height:26px;
+    border-radius:6px;
+    margin-left:14px;
+    background:white;
+    padding-left:10px;
+    display:flex;
+    align-items:center;
+    font-weight:bold;
+}
+
+/* WORK */
+
+.work{
+    margin-top:0;
+    position:relative;
+    top:-4px;
+}
+
+.work-title{
+    color:#d10000;
+    font-weight:bold;
+    margin-bottom:6px;
+    font-size:17px;
+}
+
+.work-head{
+    display:flex;
+    color:#2b3db0;
+    font-size:13px;
+    margin-left:160px;
+    margin-bottom:4px;
+}
+
+.work-head div{
+    width:165px;
+}
+
+.work-line{
+    display:flex;
+    margin-bottom:6px;
+}
+
+.work-line div{
+    border-bottom:1px solid #999;
+    width:130px;
+    margin-right:35px;
+    height:18px;
+    font-weight:bold;
+}
+
+/* PRINT */
+
+@media print{
+
+.form-panel{
+    display:none;
+}
+
+.page{
+    width:210mm;
+    min-height:297mm;
+    height:auto;
+    margin:0 auto;
+    margin-left:360px;
+    background:#efefef;
+    position:relative;
+    overflow:visible;   /* IMPORTANT FIX */
+    flex-shrink:0;
+}
+
+body{
+    background:white;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- FORM -->
+
+<div class="form-panel">
+
+<h2>CV Generator</h2>
+
+<input type="text" id="post" placeholder="Post Applied For">
+<input type="text" id="fullname" placeholder="Full Name">
+<input type="text" id="dob" placeholder="Date of Birth">
+<input type="text" id="birthplace" placeholder="Place of Birth">
+<input type="text" id="nationality" placeholder="Nationality">
+<input type="text" id="religion" placeholder="Religion">
+<input type="text" id="civil" placeholder="Civil Status / No of Children">
+<input type="text" id="weight" placeholder="Weight">
+<input type="text" id="height" placeholder="Height">
+<input type="text" id="complexion" placeholder="Complexion">
+
+<input type="text" id="passport" placeholder="Passport Number">
+<input type="text" id="issue" placeholder="Date of Issue">
+<input type="text" id="issueplace" placeholder="Place of Issue">
+<input type="text" id="expiry" placeholder="Date of Expiry">
+
+<input type="text" id="olevel" placeholder="G.C.E Ordinary Level">
+<input type="text" id="alevel" placeholder="G.C.E Advance Level">
+<input type="text" id="university" placeholder="University Education">
+
+<input type="text" id="country1" placeholder="Country 1">
+<input type="text" id="job1" placeholder="Job 1">
+<input type="text" id="years1" placeholder="Years 1">
+
+<input type="text" id="country2" placeholder="Country 2">
+<input type="text" id="job2" placeholder="Job 2">
+<input type="text" id="years2" placeholder="Years 2">
+
+<input type="file" id="photoInput">
+
+<button onclick="downloadPDF()">Download PDF</button>
+
+</div>
+
+<!-- CV -->
+
+<div class="page" id="cv">
+
+<div class="yellow-border">
+
+<div class="blue-border">
+
+<!-- HEADER -->
+
+<div class="header">
+
+<img src="logo.png" class="logo">
+
+<div class="company">
+
+<h1>GREENWAY AGENCIES (PVT) LTD</h1>
+
+<div class="sub">
+Manpower Consultants , Government Approved Male & Female Employment Training School
+</div>
+
+<div class="address">
+54, Colombo Road, Kurunegala, Sri Lanka.
+</div>
+
+<div class="phone">
+037 7 100 100 - HOTLINE 1350
+</div>
+
+<div class="email-row">
+<span>greens@sltnet.lk</span>
+<span>www.greenway.lk</span>
+</div>
+
+</div>
+
+</div>
+
+<div class="black-line"></div>
+
+<div class="title">
+Application for Employment In ABU DHABI
+</div>
+
+<!-- MAIN -->
+
+<div class="row">
+
+<div class="left">
+
+<div class="field">
+<div class="label">Post Applied For:</div>
+<div class="line" id="v_post"></div>
+</div>
+
+<div class="section-title">Details of Applicant:</div>
+
+<div class="field">
+<div class="label">Full Name:</div>
+<div class="line" id="v_fullname"></div>
+</div>
+
+<div class="field">
+<div class="label">Date of Birth :</div>
+<div class="line" id="v_dob"></div>
+</div>
+
+<div class="field">
+<div class="label">Place of Birth:</div>
+<div class="line" id="v_birthplace"></div>
+</div>
+
+<div class="field">
+<div class="label">Nationality:</div>
+<div class="line" id="v_nationality"></div>
+</div>
+
+<div class="field">
+<div class="label">Religion:</div>
+<div class="line" id="v_religion"></div>
+</div>
+
+<div class="field">
+<div class="label">Civil Status / No of Children:</div>
+<div class="line" id="v_civil"></div>
+</div>
+
+<div class="field">
+<div class="label">Weight:</div>
+<div class="line" id="v_weight"></div>
+</div>
+
+<div class="field">
+<div class="label">Height:</div>
+<div class="line" id="v_height"></div>
+</div>
+
+<div class="field">
+<div class="label">Complexion:</div>
+<div class="line" id="v_complexion"></div>
+</div>
+
+<div class="section-title">Passport Details</div>
+
+<div class="field">
+<div class="label">Number:</div>
+<div class="line" id="v_passport"></div>
+</div>
+
+<div class="field">
+<div class="label">Date of Issue:</div>
+<div class="line" id="v_issue"></div>
+</div>
+
+<div class="field">
+<div class="label">Place of Issue:</div>
+<div class="line" id="v_issueplace"></div>
+</div>
+
+<div class="field">
+<div class="label">Date of Expiry:</div>
+<div class="line" id="v_expiry"></div>
+</div>
+
+</div>
+
+<div class="right">
+
+<div class="agent-box"></div>
+
+<div class="photo-box">
+<img id="previewPhoto" src="" alt="">
+</div>
+
+</div>
+
+</div>
+
+<div class="language-wrap">
+
+<div class="language-box">
+
+<!-- ENGLISH -->
+<div class="lang">
+  <div class="lang-name">ENGLISH</div>
+
+  <label>Poor <input type="radio" name="english_level" value="Poor"></label>
+  <label>Fair <input type="radio" name="english_level" value="Fair"></label>
+  <label>Fluent <input type="radio" name="english_level" value="Fluent"></label>
+</div>
+
+<!-- ARABIC -->
+<div class="lang">
+  <div class="lang-name">ARABIC</div>
+
+  <label>Poor <input type="radio" name="arabic_level" value="Poor"></label>
+  <label>Fair <input type="radio" name="arabic_level" value="Fair"></label>
+  <label>Fluent <input type="radio" name="arabic_level" value="Fluent"></label>
+</div>
+
+<!-- HINDI -->
+<div class="lang">
+  <div class="lang-name">HINDI</div>
+
+  <label>Poor <input type="radio" name="hindi_level" value="Poor"></label>
+  <label>Fair <input type="radio" name="hindi_level" value="Fair"></label>
+  <label>Fluent <input type="radio" name="hindi_level" value="Fluent"></label>
+</div>
+
+<!-- TAMIL -->
+<div class="lang">
+  <div class="lang-name">TAMIL</div>
+
+  <label>Poor <input type="radio" name="tamil_level" value="Poor"></label>
+  <label>Fair <input type="radio" name="tamil_level" value="Fair"></label>
+  <label>Fluent <input type="radio" name="tamil_level" value="Fluent"></label>
+</div>
+
+</div>
+
+<!-- REMARK -->
+<div class="remark-box">
+  <div class="remark-title">REMARK :</div>
+</div>
+
+</div>
+
+<!-- EDUCATION -->
+
+<div class="education">
+
+<div class="section-title">Education Qualification</div>
+
+<div class="edu-row">
+<div class="edu-label">G.C.E Ordinary Level</div>
+<div class="edu-line" id="v_olevel"></div>
+</div>
+
+<div class="edu-row">
+<div class="edu-label">G.C.E Advance Level</div>
+<div class="edu-line" id="v_alevel"></div>
+</div>
+
+<div class="edu-row">
+<div class="edu-label">University Education</div>
+<div class="edu-line" id="v_university"></div>
+</div>
+
+</div>
+
+<!-- WORK -->
+
+<div class="work">
+
+<div class="work-title">Work Experience</div>
+
+<div class="work-head">
+<div>Country</div>
+<div>Job</div>
+<div>No of Years</div>
+</div>
+
+<div class="work-line">
+<div id="v_country1"></div>
+<div id="v_job1"></div>
+<div id="v_years1"></div>
+</div>
+
+<div class="work-line">
+<div id="v_country2"></div>
+<div id="v_job2"></div>
+<div id="v_years2"></div>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+/* BIND INPUTS */
+
+function bind(inputId, viewId){
+
+document.getElementById(inputId).addEventListener('input', function(){
+
+document.getElementById(viewId).innerText = this.value;
+
+});
+
+}
+
+/* BASIC */
+
+bind('post','v_post');
+bind('fullname','v_fullname');
+bind('dob','v_dob');
+bind('birthplace','v_birthplace');
+bind('nationality','v_nationality');
+bind('religion','v_religion');
+bind('civil','v_civil');
+bind('weight','v_weight');
+bind('height','v_height');
+bind('complexion','v_complexion');
+
+/* PASSPORT */
+
+bind('passport','v_passport');
+bind('issue','v_issue');
+bind('issueplace','v_issueplace');
+bind('expiry','v_expiry');
+
+/* EDUCATION */
+
+bind('olevel','v_olevel');
+bind('alevel','v_alevel');
+bind('university','v_university');
+
+/* WORK */
+
+bind('country1','v_country1');
+bind('job1','v_job1');
+bind('years1','v_years1');
+
+bind('country2','v_country2');
+bind('job2','v_job2');
+bind('years2','v_years2');
+
+
+
+
+/* PHOTO */
+
+document.getElementById('photoInput').addEventListener('change', function(e){
+
+const file = e.target.files[0];
+
+if(file){
+
+const reader = new FileReader();
+
+reader.onload = function(event){
+    const img = document.getElementById('previewPhoto');
+    img.src = event.target.result;
+    img.onload = () => {}; // ensure ready
+}
+
+reader.readAsDataURL(file);
+
+}
+
+});
+
+/* PDF DOWNLOAD */
+
+
+function downloadPDF() {
+
+const element = document.getElementById('cv');
+
+if (!element) {
+    alert("CV element not found");
+    return;
+}
+
+// FORCE image list
+const images = Array.from(element.querySelectorAll("img"));
+
+let loadedCount = 0;
+
+const checkDone = () => {
+    loadedCount++;
+    if (loadedCount === images.length) {
+        generatePDF();
+    }
+};
+
+// If no images, still generate PDF
+if (images.length === 0) {
+    generatePDF();
+    return;
+}
+
+images.forEach(img => {
+
+    if (img.complete && img.naturalHeight !== 0) {
+        checkDone();
+    } else {
+        img.onload = checkDone;
+        img.onerror = checkDone; // IMPORTANT fallback
+    }
+
+});
+
+function generatePDF() {
+
+    const opt = {
+        margin: 0,
+        filename: 'greenway_cv.pdf',
+        image: { type: 'jpeg', quality: 1 },
+        html2canvas: {
+            scale: 2,
+            useCORS: true,
+            allowTaint: true,
+            backgroundColor: "#efefef"
+        },
+        jsPDF: {
+            unit: 'mm',
+            format: 'a4',
+            orientation: 'portrait'
+        },
+        pagebreak: { mode: ['css', 'legacy'] }
+    };
+
+    try {
+        html2pdf()
+            .set(opt)
+            .from(element)
+            .save()
+            .then(() => {
+                console.log("PDF generated successfully");
+            })
+            .catch(err => {
+                console.error("PDF generation failed:", err);
+                alert("PDF generation failed. Check console.");
+            });
+
+    } catch (e) {
+        console.error(e);
+        alert("Unexpected error while generating PDF");
+    }
+}
+
+}
+
+</script>
+
+</body>
+</html>
+```
