@@ -103,18 +103,22 @@ body{ display:flex; }
     border-radius:26px;
     padding:5px;
 }
+/* The blue frame is a column: every block keeps its natural height and the
+   REMARK box at the bottom stretches, so the CV always fills the A4 page. */
 .blue-border{
   width:100%; height:100%;
   border:7px solid #2b24ff;
   border-radius:20px; background:#efefef;
-  padding:9px 13px; overflow:hidden; position:relative;
+  padding:10px 14px; overflow:hidden; position:relative;
+  display:flex; flex-direction:column;
 }
+.blue-border > *{ flex-shrink:0; }
 
 /* ── Header ── */
-.header{ display:flex; align-items:flex-start; gap:6px; }
+.header{ display:flex; align-items:center; gap:10px; }
 
 .logo-wrap{
-  width:66px; height:66px; flex-shrink:0;
+  width:82px; height:82px; flex-shrink:0;
   border:2px solid #1e5e2f; border-radius:6px;
   background:#d6eedd; display:flex;
   align-items:center; justify-content:center;
@@ -123,112 +127,124 @@ body{ display:flex; }
 .logo-wrap img{ width:100%; height:100%; object-fit:contain; display:block; }
 
 .company{ flex:1; text-align:center; }
-.company h1{ color:#1e5e2f; font-size:25px; font-weight:900; line-height:1.1; }
-.company .sub{ margin-top:1px; font-size:9.5px; font-weight:bold; color:#111; }
-.company .address{ margin-top:1px; color:#d10000; font-size:10.5px; font-weight:bold; }
-.company .phone{ margin-top:1px; color:#1d3798; font-size:10.5px; font-weight:bold; }
+.company h1{ color:#1e5e2f; font-size:27px; font-weight:900; line-height:1.1; }
+.company .sub{ margin-top:3px; font-size:10px; font-weight:bold; color:#111; }
+.company .address{ margin-top:3px; color:#d10000; font-size:11.5px; font-weight:bold; }
+.company .phone{ margin-top:3px; color:#1d3798; font-size:11.5px; font-weight:bold; }
 .email-row{
   display:flex; justify-content:space-between;
-  margin-top:2px; font-size:9.5px; color:#8c008c;
+  margin-top:4px; font-size:10.5px; color:#8c008c;
   font-weight:bold; padding:0 6px;
 }
 
-.black-line{ width:100%; height:2px; background:#000; margin-top:5px; }
-.cv-title{ font-size:18px; margin-top:4px; margin-bottom:3px; font-weight:normal; color:#111; }
+.black-line{ width:100%; height:2px; background:#000; margin-top:8px; }
+.cv-title{ font-size:20px; margin-top:8px; margin-bottom:6px; font-weight:normal; color:#111; }
 
 /* ── Main two-column row ── */
-.main-row{ display:flex; margin-top:4px; }
-.left-col{ width:60%; }
-.right-col{ width:40%; position:relative; }
-
-/* ── Field rows ── */
-.field{ display:flex; align-items:flex-end; margin-bottom:4px; }
-.f-label{ color:#1e2e9f; font-weight:bold; white-space:nowrap; font-size:11.5px; }
-.f-line{
-  flex:1; border-bottom:1px dotted #444;
-  margin-left:5px; min-height:15px; padding-left:5px;
-  font-weight:bold; color:#000; font-size:11.5px;
+.main-row{ display:flex; margin-top:8px; }
+.left-col{ width:62%; }
+.right-col{
+  width:38%;
+  display:flex; flex-direction:column; align-items:flex-end;
 }
 
-/* ── Section titles ── */
-.sec-title{ color:#d10000; font-weight:bold; margin-top:6px; margin-bottom:3px; font-size:14px; }
+/* ── Field rows ── */
+.field{ display:flex; align-items:flex-end; margin-bottom:8px; }
+.f-label{ color:#1e2e9f; font-weight:bold; white-space:nowrap; font-size:12.5px; }
+.f-line{
+  flex:1; border-bottom:1px dotted #444;
+  margin-left:6px; min-height:19px; padding-left:6px;
+  font-weight:bold; color:#000; font-size:12.5px;
+}
 
-/* ── Photo ── */
+/* Two fields sharing one row, e.g. Date of Birth ..... Place of Birth ..... */
+.field-pair{ display:flex; gap:14px; margin-bottom:8px; }
+.field-pair .field{ flex:1; min-width:0; margin-bottom:0; }
+.field-pair .f-line{ min-width:0; word-break:break-word; }
+
+/* ── Section titles ── */
+.sec-title{ color:#d10000; font-weight:bold; margin-top:10px; margin-bottom:7px; font-size:15px; }
+
+/* ── Photo (stacked under the agent box, both right-aligned) ── */
+.agent-box{
+  width:200px; height:72px; flex-shrink:0;
+  border:2px solid red; border-radius:11px; background:#fff;
+  /* number typed in the form panel; one line, centred, shrinks to fit */
+  padding:0 8px; overflow:hidden; white-space:nowrap;
+  text-align:center; line-height:68px;
+  font-size:26px; font-weight:bold; color:#000;
+}
 .photo-box{
-  width:160px; height:190px;
+  width:200px; height:258px; flex-shrink:0; margin-top:14px;
   border:2px solid red; border-radius:11px;
-  position:absolute; top:72px; right:6px;
   overflow:hidden; background:#fff;
   display:flex; align-items:center; justify-content:center;
   color:#bbb; font-size:11px;
 }
 .photo-box img{ width:100%; height:100%; object-fit:cover; display:none; }
-.agent-box{
-  width:160px; height:60px;
-  border:2px solid red; border-radius:11px;
-  margin-left:auto; background:#fff;
-}
 
 /* ── Language section ── */
-.lang-wrap{ display:flex; margin-top:6px; align-items:stretch; }
+.lang-wrap{ margin-top:14px; }
 .lang-box{
-  width:242px; border:2px solid red; border-radius:13px;
-  padding:6px 9px; background:#fff;
+  display:flex; gap:24px;
+  border:2px solid red; border-radius:13px;
+  padding:10px 16px; background:#fff;
 }
-.lang-row{ display:flex; align-items:center; margin-bottom:4px; font-size:11px; }
-.lang-name{ width:66px; color:#2432a0; font-weight:bold; font-size:11px; }
+.lang-col{ flex:1; }
+.lang-row{ display:flex; align-items:center; margin-bottom:8px; font-size:12px; }
+.lang-col .lang-row:last-child{ margin-bottom:0; }
+.lang-name{ width:72px; color:#2432a0; font-weight:bold; font-size:12px; }
 .cb{
-  width:11px; height:11px; border:1.5px solid #2432a0;
-  display:inline-block; margin-left:3px; margin-right:1px;
+  width:12px; height:12px; border:1.5px solid #2432a0;
+  display:inline-block; margin-left:3px; margin-right:2px;
   background:#fff; flex-shrink:0; position:relative;
 }
 .cb.checked{ background:#2432a0; }
 .cb.checked::after{
-  content:'✓'; color:#fff; font-size:8px;
+  content:'✓'; color:#fff; font-size:9px;
   position:absolute; top:-1px; left:1px; line-height:1;
 }
-.cb-lbl{ margin-right:5px; color:#222; font-size:10.5px; }
-
-/* ── Remark ── */
-.remark-box{
-  flex:1; height:96px; border:2px solid red; border-radius:13px;
-  padding:7px; margin-left:13px; background:#fff;
-}
-.remark-title{ color:#2c3aa8; font-weight:bold; font-size:11.5px; }
-
-.remark-content{
-    margin-top:5px;
-    font-size:11px;
-    color:#000;
-    white-space:pre-wrap;
-    word-wrap:break-word;
-    line-height:1.3;
-}
+.cb-lbl{ margin-right:8px; color:#222; font-size:11.5px; }
 
 /* ── Education ── */
-.education{ margin-top:7px; }
-.edu-row{ display:flex; align-items:center; margin-bottom:5px; }
+.education{ margin-top:6px; }
+.edu-row{ display:flex; align-items:center; margin-bottom:10px; }
 .edu-label{
-  width:194px; border:2px solid #3842c7; border-radius:5px;
-  padding:3px 8px; background:#fff; color:#2f3cb0;
-  font-weight:bold; font-size:11.5px; white-space:nowrap;
+  width:212px; height:32px; border:2px solid #3842c7; border-radius:5px;
+  padding:0 10px; background:#fff; color:#2f3cb0;
+  font-weight:bold; font-size:12.5px; white-space:nowrap;
+  display:flex; align-items:center;
 }
 .edu-line{
-  flex:1; border:2px solid #3842c7; height:23px;
-  border-radius:5px; margin-left:11px; background:#fff;
-  padding-left:7px; display:flex; align-items:center;
-  font-weight:bold; font-size:11.5px;
+  flex:1; border:2px solid #3842c7; height:32px;
+  border-radius:5px; margin-left:12px; background:#fff;
+  padding-left:8px; display:flex; align-items:center;
+  font-weight:bold; font-size:12.5px;
 }
 
-/* ── Work ── */
-.work{ margin-top:5px; }
-.work-title{ color:#d10000; font-weight:bold; margin-bottom:4px; font-size:14px; }
-.work-head{ display:flex; color:#2b3db0; font-size:11.5px; margin-bottom:3px; }
-.work-head div{ width:210px; text-align:center; font-weight:bold; }
-.work-line{ display:flex; margin-bottom:7px; }
+/* ── Work (same boxed style as Education, full width) ── */
+.work{ margin-top:6px; }
+.work-title{ color:#d10000; font-weight:bold; margin-top:10px; margin-bottom:7px; font-size:15px; }
+.work-head{ display:flex; gap:12px; color:#2b3db0; font-size:12.5px; margin-bottom:6px; }
+.work-head div{ flex:1; text-align:center; font-weight:bold; }
+.work-line{ display:flex; gap:12px; margin-bottom:10px; }
 .work-line div{
-  width:210px; border-bottom:1px solid #999;
-  min-height:17px; font-weight:bold; font-size:11.5px;
+  flex:1; min-width:0; height:32px;
+  border:2px solid #3842c7; border-radius:5px; background:#fff;
+  padding-left:8px; display:flex; align-items:center;
+  font-weight:bold; font-size:12.5px;
+}
+
+/* ── Remark (last block; stretches to the bottom of the page) ── */
+.blue-border > .remark-box{
+  flex:1 1 0; min-height:70px; margin-top:4px;
+  border:2px solid red; border-radius:13px;
+  padding:9px 12px; background:#fff; overflow:hidden;
+}
+.remark-title{ color:#2c3aa8; font-weight:bold; font-size:12.5px; }
+.remark-content{
+  margin-top:6px; font-size:12px; color:#000;
+  white-space:pre-wrap; word-wrap:break-word; line-height:1.4;
 }
 </style>
 </head>
@@ -239,7 +255,7 @@ body{ display:flex; }
   <h2>CV Generator</h2>
 
   <span class="slabel">Job Details</span>
-  <input type="text" id="destination" placeholder="Destination (e.g. ABU DHABI)">
+  <input type="text" id="destination" value="Oman KFC Global" placeholder="Destination (e.g. Oman KFC Global)">
   <input type="text" id="post" placeholder="Post Applied For">
 
   <span class="slabel">Personal Details</span>
@@ -248,16 +264,16 @@ body{ display:flex; }
   <input type="text" id="birthplace"  placeholder="Place of Birth">
   <input type="text" id="nationality" placeholder="Nationality">
   <input type="text" id="religion"    placeholder="Religion">
-  <input type="text" id="civil"       placeholder="Civil Status / No of Children">
   <input type="text" id="weight"      placeholder="Weight">
   <input type="text" id="height"      placeholder="Height">
   <input type="text" id="complexion"  placeholder="Complexion">
+  <input type="text" id="civil"       placeholder="Civil Status / No of Children">
 
   <span class="slabel">Passport Details</span>
   <input type="text" id="passport"   placeholder="Passport Number">
   <input type="text" id="issue"      placeholder="Date of Issue">
-  <input type="text" id="issueplace" placeholder="Place of Issue">
   <input type="text" id="expiry"     placeholder="Date of Expiry">
+  <input type="text" id="issueplace" placeholder="Place of Issue">
 
   <span class="slabel">Language Proficiency</span>
   <span class="llabel">English</span>
@@ -302,12 +318,15 @@ body{ display:flex; }
   <input type="text" id="job2"     placeholder="Job 2">
   <input type="text" id="years2"   placeholder="No of Years 2">
 
+  <span class="slabel">Number (box above photo)</span>
+  <input type="text" id="refno" placeholder="Type the number here">
+
   <span class="slabel">Applicant Photo</span>
   <input type="file" id="photoInput" accept="image/*">
 
   <span class="slabel">Remark</span>
-<textarea id="remark" rows="4"
-style="width:100%;padding:6px;border:1px solid #ccc;border-radius:5px;font-size:12px;resize:vertical;"></textarea>
+  <textarea id="remark" rows="4"
+    style="width:100%;padding:6px;border:1px solid #ccc;border-radius:5px;font-size:12px;resize:vertical;"></textarea>
 
   <button onclick="downloadPDF()">⬇ Download PDF</button>
 </div>
@@ -335,10 +354,13 @@ style="width:100%;padding:6px;border:1px solid #ccc;border-radius:5px;font-size:
               <span>www.greenway.lk</span>
             </div>
           </div>
+          <div class="logo-wrap">
+            <img id="kfcLogoImg" src="KFC.png" alt="KFC Logo">
+          </div>
         </div>
 
         <div class="black-line"></div>
-        <div class="cv-title">Application for Employment In <span id="v_destination">___________________________</span></div>
+        <div class="cv-title">Application for Employment In <span id="v_destination">Oman KFC Global</span></div>
 
         <!-- MAIN ROW -->
         <div class="main-row">
@@ -352,26 +374,30 @@ style="width:100%;padding:6px;border:1px solid #ccc;border-radius:5px;font-size:
             <div class="sec-title">Details of Applicant:</div>
 
             <div class="field"><div class="f-label">Full Name:</div><div class="f-line" id="v_fullname"></div></div>
-            <div class="field"><div class="f-label">Date of Birth :</div><div class="f-line" id="v_dob"></div></div>
-            <div class="field"><div class="f-label">Place of Birth:</div><div class="f-line" id="v_birthplace"></div></div>
+            <div class="field-pair">
+              <div class="field"><div class="f-label">Date of Birth:</div><div class="f-line" id="v_dob"></div></div>
+              <div class="field"><div class="f-label">Place of Birth:</div><div class="f-line" id="v_birthplace"></div></div>
+            </div>
             <div class="field"><div class="f-label">Nationality:</div><div class="f-line" id="v_nationality"></div></div>
             <div class="field"><div class="f-label">Religion:</div><div class="f-line" id="v_religion"></div></div>
-            <div class="field"><div class="f-label">Civil Status / No of Children:</div><div class="f-line" id="v_civil"></div></div>
             <div class="field"><div class="f-label">Weight:</div><div class="f-line" id="v_weight"></div></div>
             <div class="field"><div class="f-label">Height:</div><div class="f-line" id="v_height"></div></div>
             <div class="field"><div class="f-label">Complexion:</div><div class="f-line" id="v_complexion"></div></div>
+            <div class="field"><div class="f-label">Civil Status / No of Children:</div><div class="f-line" id="v_civil"></div></div>
 
             <div class="sec-title">Passport Details</div>
 
             <div class="field"><div class="f-label">Number:</div><div class="f-line" id="v_passport"></div></div>
-            <div class="field"><div class="f-label">Date of Issue:</div><div class="f-line" id="v_issue"></div></div>
+            <div class="field-pair">
+              <div class="field"><div class="f-label">Date of Issue:</div><div class="f-line" id="v_issue"></div></div>
+              <div class="field"><div class="f-label">Date of Expiry:</div><div class="f-line" id="v_expiry"></div></div>
+            </div>
             <div class="field"><div class="f-label">Place of Issue:</div><div class="f-line" id="v_issueplace"></div></div>
-            <div class="field"><div class="f-label">Date of Expiry:</div><div class="f-line" id="v_expiry"></div></div>
 
           </div><!-- /left-col -->
 
           <div class="right-col">
-            <div class="agent-box"></div>
+            <div class="agent-box" id="v_refno"></div>
             <div class="photo-box" id="photoBox">
               Photo
               <img id="previewPhoto" src="" alt="">
@@ -379,37 +405,37 @@ style="width:100%;padding:6px;border:1px solid #ccc;border-radius:5px;font-size:
           </div>
         </div><!-- /main-row -->
 
-        <!-- LANGUAGE + REMARK -->
+        <!-- LANGUAGE -->
         <div class="lang-wrap">
           <div class="lang-box">
-            <div class="lang-row">
-              <div class="lang-name">ENGLISH</div>
-              <span class="cb" id="cb_english_Poor"></span><span class="cb-lbl">Poor</span>
-              <span class="cb" id="cb_english_Fair"></span><span class="cb-lbl">Fair</span>
-              <span class="cb" id="cb_english_Fluent"></span><span class="cb-lbl">Fluent</span>
+            <div class="lang-col">
+              <div class="lang-row">
+                <div class="lang-name">ENGLISH</div>
+                <span class="cb" id="cb_english_Poor"></span><span class="cb-lbl">Poor</span>
+                <span class="cb" id="cb_english_Fair"></span><span class="cb-lbl">Fair</span>
+                <span class="cb" id="cb_english_Fluent"></span><span class="cb-lbl">Fluent</span>
+              </div>
+              <div class="lang-row">
+                <div class="lang-name">ARABIC</div>
+                <span class="cb" id="cb_arabic_Poor"></span><span class="cb-lbl">Poor</span>
+                <span class="cb" id="cb_arabic_Fair"></span><span class="cb-lbl">Fair</span>
+                <span class="cb" id="cb_arabic_Fluent"></span><span class="cb-lbl">Fluent</span>
+              </div>
             </div>
-            <div class="lang-row">
-              <div class="lang-name">ARABIC</div>
-              <span class="cb" id="cb_arabic_Poor"></span><span class="cb-lbl">Poor</span>
-              <span class="cb" id="cb_arabic_Fair"></span><span class="cb-lbl">Fair</span>
-              <span class="cb" id="cb_arabic_Fluent"></span><span class="cb-lbl">Fluent</span>
+            <div class="lang-col">
+              <div class="lang-row">
+                <div class="lang-name">HINDI</div>
+                <span class="cb" id="cb_hindi_Poor"></span><span class="cb-lbl">Poor</span>
+                <span class="cb" id="cb_hindi_Fair"></span><span class="cb-lbl">Fair</span>
+                <span class="cb" id="cb_hindi_Fluent"></span><span class="cb-lbl">Fluent</span>
+              </div>
+              <div class="lang-row">
+                <div class="lang-name">TAMIL</div>
+                <span class="cb" id="cb_tamil_Poor"></span><span class="cb-lbl">Poor</span>
+                <span class="cb" id="cb_tamil_Fair"></span><span class="cb-lbl">Fair</span>
+                <span class="cb" id="cb_tamil_Fluent"></span><span class="cb-lbl">Fluent</span>
+              </div>
             </div>
-            <div class="lang-row">
-              <div class="lang-name">HINDI</div>
-              <span class="cb" id="cb_hindi_Poor"></span><span class="cb-lbl">Poor</span>
-              <span class="cb" id="cb_hindi_Fair"></span><span class="cb-lbl">Fair</span>
-              <span class="cb" id="cb_hindi_Fluent"></span><span class="cb-lbl">Fluent</span>
-            </div>
-            <div class="lang-row">
-              <div class="lang-name">TAMIL</div>
-              <span class="cb" id="cb_tamil_Poor"></span><span class="cb-lbl">Poor</span>
-              <span class="cb" id="cb_tamil_Fair"></span><span class="cb-lbl">Fair</span>
-              <span class="cb" id="cb_tamil_Fluent"></span><span class="cb-lbl">Fluent</span>
-            </div>
-          </div>
-          <div class="remark-box">
-              <div class="remark-title">REMARK :</div>
-              <div id="v_remark" class="remark-content"></div>
           </div>
         </div>
 
@@ -448,7 +474,11 @@ style="width:100%;padding:6px;border:1px solid #ccc;border-radius:5px;font-size:
           </div>
         </div>
 
-
+        <!-- REMARK (last block) -->
+        <div class="remark-box">
+          <div class="remark-title">REMARK :</div>
+          <div id="v_remark" class="remark-content"></div>
+        </div>
 
       </div><!-- /blue-border -->
       </div><!-- /yellow-border -->
@@ -488,12 +518,15 @@ function bind(inp, view){
   if(i && v) i.addEventListener('input', function(){ v.innerText = this.value; });
 }
 
-document.getElementById('destination').addEventListener('input', function(){
+/* Destination: defaults to "Oman KFC Global" (also used if the box is cleared) */
+var DEFAULT_DESTINATION = 'Oman KFC Global';
+function syncDestination(){
+  var d = document.getElementById('destination');
   document.getElementById('v_destination').innerText =
-    this.value || '___________________________';
-});
-
-bind('remark','v_remark');
+    d.value.trim() || DEFAULT_DESTINATION;
+}
+document.getElementById('destination').addEventListener('input', syncDestination);
+syncDestination();
 
 ['post','fullname','dob','birthplace','nationality','religion','civil',
  'weight','height','complexion','passport','issue','issueplace','expiry',
@@ -502,6 +535,21 @@ bind('remark','v_remark');
  'remark'
 ].forEach(function(id){
     bind(id, 'v_' + id);
+});
+
+/* ── Number box above the photo ─────────────────────────── */
+function fitRefNo(){
+  var box  = document.getElementById('v_refno');
+  var size = 26;
+  box.style.fontSize = size + 'px';
+  while(box.scrollWidth > box.clientWidth && size > 10){
+    size -= 1;
+    box.style.fontSize = size + 'px';
+  }
+}
+document.getElementById('refno').addEventListener('input', function(){
+  document.getElementById('v_refno').innerText = this.value;
+  fitRefNo();
 });
 
 /* ── Language checkboxes ────────────────────────────────── */
@@ -576,9 +624,6 @@ function downloadPDF(){
         .from(cv)
         .save()
         .then(() => {
-
-
-          logo.style.display = 'block';
 
             // Restore preview scale
             cv.style.transform = originalTransform;
