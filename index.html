@@ -1092,34 +1092,91 @@ document.getElementById('photoInput').addEventListener('change', function(e) {
 });
 
 
-/* DOWNLOAD PDF */
+
+/* DOWNLOAD FULL A4 PDF - FIXED */
 
 async function downloadPDF() {
 
     const cv = document.getElementById('cv');
+    const form = document.querySelector('.form-panel');
+    const area = document.getElementById('previewArea');
     const wrap = document.getElementById('scaleWrap');
-
-    const originalTransform = cv.style.transform;
-    const originalOrigin = cv.style.transformOrigin;
-    const originalWidth = wrap.style.width;
-    const originalHeight = wrap.style.height;
-
     const button = document.querySelector('.form-panel button');
+
+    // Save original styles
+    const originalStyles = {
+        body: document.body.style.cssText,
+        form: form.style.cssText,
+        area: area.style.cssText,
+        wrap: wrap.style.cssText,
+        cv: cv.style.cssText
+    };
 
     button.disabled = true;
     button.innerText = 'Generating PDF...';
 
     try {
 
-        /* Temporarily remove preview scaling */
-        cv.style.transform = 'none';
-        cv.style.transformOrigin = 'top left';
+        // Remove preview layout restrictions
+        document.body.style.display = 'block';
+        document.body.style.width = '794px';
+        document.body.style.height = 'auto';
+        document.body.style.overflow = 'visible';
 
-        wrap.style.width = '794px';
-        wrap.style.height = '1123px';
+        // Hide form panel
+        form.style.display = 'none';
 
-        /* Wait for browser layout and images */
-        await new Promise(resolve => setTimeout(resolve, 200));
+        // Reset preview area
+        area.style.cssText = `
+            display: block;
+            position: static;
+            margin: 0;
+            padding: 0;
+            width: 794px;
+            height: auto;
+            overflow: visible;
+        `;
+
+        // Reset wrapper
+        wrap.style.cssText = `
+            display: block;
+            width: 794px;
+            height: 1123px;
+            margin: 0;
+            padding: 0;
+            transform: none;
+        `;
+
+        // Reset CV dimensions and scaling
+        cv.style.cssText += `
+            width: 794px;
+            height: 1123px;
+            min-width: 794px;
+            max-width: 794px;
+            transform: none !important;
+            transform-origin: top left;
+            margin: 0;
+            position: relative;
+            overflow: hidden;
+        `;
+
+        // Wait for images and browser layout
+        await new Promise(resolve => requestAnimationFrame(resolve));
+
+        if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+        }
+
+        const images = Array.from(cv.querySelectorAll('img'));
+
+        await Promise.all(images.map(img => {
+            if (img.complete) return Promise.resolve();
+
+            return new Promise(resolve => {
+                img.onload = resolve;
+                img.onerror = resolve;
+            });
+        }));
 
         const post = document.getElementById('post').value.trim();
 
@@ -1140,8 +1197,9 @@ async function downloadPDF() {
             html2canvas: {
                 scale: 2,
                 useCORS: true,
-                allowTaint: true,
+                allowTaint: false,
                 backgroundColor: '#efefef',
+                logging: false,
                 scrollX: 0,
                 scrollY: 0,
                 windowWidth: 794,
@@ -1151,14 +1209,16 @@ async function downloadPDF() {
             jsPDF: {
                 unit: 'mm',
                 format: 'a4',
-                orientation: 'portrait'
+                orientation: 'portrait',
+                compress: true
             },
 
             pagebreak: {
-                mode: ['avoid-all', 'css', 'legacy']
+                mode: []
             }
         };
 
+        // Generate PDF
         await html2pdf()
             .set(options)
             .from(cv)
@@ -1167,16 +1227,17 @@ async function downloadPDF() {
     } catch (error) {
 
         console.error('PDF generation error:', error);
+
         alert('PDF generation failed. Please try again.');
 
     } finally {
 
-        /* Restore preview scaling */
-        cv.style.transform = originalTransform;
-        cv.style.transformOrigin = originalOrigin;
-
-        wrap.style.width = originalWidth;
-        wrap.style.height = originalHeight;
+        // Restore original page styles
+        document.body.style.cssText = originalStyles.body;
+        form.style.cssText = originalStyles.form;
+        area.style.cssText = originalStyles.area;
+        wrap.style.cssText = originalStyles.wrap;
+        cv.style.cssText = originalStyles.cv;
 
         scaleCv();
 
@@ -1184,6 +1245,7 @@ async function downloadPDF() {
         button.innerText = '⬇ Download PDF';
     }
 }
+
 
 </script>
 
