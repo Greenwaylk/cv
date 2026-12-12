@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Greenway CV Generator</title>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<!-- PDF export libraries: use them directly instead of html2pdf -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
 <style>
 * {
@@ -88,6 +89,11 @@ body {
     background: #1911cc;
 }
 
+.form-panel button:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
 .slabel {
     font-weight: bold;
     color: #1e5e2f;
@@ -122,7 +128,7 @@ body {
     flex-shrink: 0;
 }
 
-/* A4 PAGE */
+/* A4 PAGE: 794 x 1123 CSS pixels */
 #cv {
     width: 794px;
     height: 1123px;
@@ -151,13 +157,11 @@ body {
     padding: 8px 12px;
     overflow: hidden;
     position: relative;
-
     display: flex;
     flex-direction: column;
 }
 
-/* Keep normal sections at their natural height.
-   The remark section takes the remaining space. */
+/* Keep normal sections at their natural height. */
 .blue-border > .header,
 .blue-border > .black-line,
 .blue-border > .cv-title,
@@ -247,6 +251,7 @@ body {
     height: 2px;
     background: #000;
     margin-top: 6px;
+    flex-shrink: 0;
 }
 
 .cv-title {
@@ -265,6 +270,7 @@ body {
 
 .left-col {
     width: 62%;
+    min-width: 0;
 }
 
 .right-col {
@@ -383,6 +389,7 @@ body {
 
 .lang-col {
     flex: 1;
+    min-width: 0;
 }
 
 .lang-row {
@@ -454,6 +461,7 @@ body {
 .edu-label {
     width: 212px;
     height: 30px;
+    flex-shrink: 0;
     border: 2px solid #3842c7;
     border-radius: 5px;
     padding: 0 10px;
@@ -530,7 +538,7 @@ body {
     overflow-wrap: anywhere;
 }
 
-/* REMARK - AUTOMATICALLY USES REMAINING PAGE SPACE */
+/* REMARK */
 .blue-border > .remark-box {
     flex: 1 1 0;
     min-height: 65px;
@@ -539,7 +547,7 @@ body {
     border-radius: 13px;
     padding: 9px 12px;
     background: #fff;
-    overflow: auto;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
 }
@@ -560,7 +568,7 @@ body {
     line-height: 1.4;
 }
 
-/* PRINT / PDF */
+/* Keep the preview at A4 size; only the wrapper is scaled. */
 @media print {
     html, body {
         overflow: visible;
@@ -580,370 +588,360 @@ body {
 <!-- FORM PANEL -->
 <div class="form-panel">
 
-<h2>CV Generator</h2>
+    <h2>CV Generator</h2>
 
-<span class="slabel">Job Details</span>
-<input type="text" id="destination" value="Oman KFC Global" placeholder="Destination (e.g. Oman KFC Global)">
-<input type="text" id="post" placeholder="Post Applied For">
+    <span class="slabel">Job Details</span>
+    <input type="text" id="destination" value="Oman KFC Global" placeholder="Destination (e.g. Oman KFC Global)">
+    <input type="text" id="post" placeholder="Post Applied For">
 
-<span class="slabel">Personal Details</span>
-<input type="text" id="fullname" placeholder="Full Name">
-<input type="text" id="phone_number" placeholder="Phone Number">
-<input type="text" id="nic" placeholder="NIC Number">
-<input type="text" id="dob" placeholder="Date of Birth">
-<input type="text" id="birthplace" placeholder="Place of Birth">
-<input type="text" id="nationality" placeholder="Nationality">
-<input type="text" id="religion" placeholder="Religion">
-<input type="text" id="weight" placeholder="Weight">
-<input type="text" id="height" placeholder="Height">
-<input type="text" id="complexion" placeholder="Complexion">
-<input type="text" id="civil" placeholder="Civil Status / No of Children">
+    <span class="slabel">Personal Details</span>
+    <input type="text" id="fullname" placeholder="Full Name">
+    <input type="text" id="phone_number" placeholder="Phone Number">
+    <input type="text" id="nic" placeholder="NIC Number">
+    <input type="text" id="dob" placeholder="Date of Birth">
+    <input type="text" id="birthplace" placeholder="Place of Birth">
+    <input type="text" id="nationality" placeholder="Nationality">
+    <input type="text" id="religion" placeholder="Religion">
+    <input type="text" id="weight" placeholder="Weight">
+    <input type="text" id="height" placeholder="Height">
+    <input type="text" id="complexion" placeholder="Complexion">
+    <input type="text" id="civil" placeholder="Civil Status / No of Children">
 
-<span class="slabel">Passport Details</span>
-<input type="text" id="passport" placeholder="Passport Number">
-<input type="text" id="issue" placeholder="Date of Issue">
-<input type="text" id="expiry" placeholder="Date of Expiry">
-<input type="text" id="issueplace" placeholder="Place of Issue">
+    <span class="slabel">Passport Details</span>
+    <input type="text" id="passport" placeholder="Passport Number">
+    <input type="text" id="issue" placeholder="Date of Issue">
+    <input type="text" id="expiry" placeholder="Date of Expiry">
+    <input type="text" id="issueplace" placeholder="Place of Issue">
 
-<span class="slabel">Language Proficiency</span>
+    <span class="slabel">Language Proficiency</span>
 
-<span class="llabel">English</span>
-<select id="english_level" onchange="updateLang('english')">
-    <option value="">-- Select --</option>
-    <option value="Poor">Poor</option>
-    <option value="Fair">Fair</option>
-    <option value="Fluent">Fluent</option>
-</select>
+    <span class="llabel">English</span>
+    <select id="english_level">
+        <option value="">-- Select --</option>
+        <option value="Poor">Poor</option>
+        <option value="Fair">Fair</option>
+        <option value="Fluent">Fluent</option>
+    </select>
 
-<span class="llabel">Arabic</span>
-<select id="arabic_level" onchange="updateLang('arabic')">
-    <option value="">-- Select --</option>
-    <option value="Poor">Poor</option>
-    <option value="Fair">Fair</option>
-    <option value="Fluent">Fluent</option>
-</select>
+    <span class="llabel">Arabic</span>
+    <select id="arabic_level">
+        <option value="">-- Select --</option>
+        <option value="Poor">Poor</option>
+        <option value="Fair">Fair</option>
+        <option value="Fluent">Fluent</option>
+    </select>
 
-<span class="llabel">Hindi</span>
-<select id="hindi_level" onchange="updateLang('hindi')">
-    <option value="">-- Select --</option>
-    <option value="Poor">Poor</option>
-    <option value="Fair">Fair</option>
-    <option value="Fluent">Fluent</option>
-</select>
+    <span class="llabel">Hindi</span>
+    <select id="hindi_level">
+        <option value="">-- Select --</option>
+        <option value="Poor">Poor</option>
+        <option value="Fair">Fair</option>
+        <option value="Fluent">Fluent</option>
+    </select>
 
-<span class="llabel">Tamil</span>
-<select id="tamil_level" onchange="updateLang('tamil')">
-    <option value="">-- Select --</option>
-    <option value="Poor">Poor</option>
-    <option value="Fair">Fair</option>
-    <option value="Fluent">Fluent</option>
-</select>
+    <span class="llabel">Tamil</span>
+    <select id="tamil_level">
+        <option value="">-- Select --</option>
+        <option value="Poor">Poor</option>
+        <option value="Fair">Fair</option>
+        <option value="Fluent">Fluent</option>
+    </select>
 
-<span class="slabel">Education</span>
-<input type="text" id="olevel" placeholder="G.C.E Ordinary Level">
-<input type="text" id="alevel" placeholder="G.C.E Advance Level">
-<input type="text" id="university" placeholder="University Education">
+    <span class="slabel">Education</span>
+    <input type="text" id="olevel" placeholder="G.C.E Ordinary Level">
+    <input type="text" id="alevel" placeholder="G.C.E Advance Level">
+    <input type="text" id="university" placeholder="University Education">
 
-<span class="slabel">Work Experience</span>
-<input type="text" id="country1" placeholder="Country 1">
-<input type="text" id="job1" placeholder="Job 1">
-<input type="text" id="years1" placeholder="No of Years 1">
-<input type="text" id="country2" placeholder="Country 2">
-<input type="text" id="job2" placeholder="Job 2">
-<input type="text" id="years2" placeholder="No of Years 2">
+    <span class="slabel">Work Experience</span>
+    <input type="text" id="country1" placeholder="Country 1">
+    <input type="text" id="job1" placeholder="Job 1">
+    <input type="text" id="years1" placeholder="No of Years 1">
+    <input type="text" id="country2" placeholder="Country 2">
+    <input type="text" id="job2" placeholder="Job 2">
+    <input type="text" id="years2" placeholder="No of Years 2">
 
-<span class="slabel">Number (box above photo)</span>
-<input type="text" id="refno" placeholder="Type the number here">
+    <span class="slabel">Number (box above photo)</span>
+    <input type="text" id="refno" placeholder="Type the number here">
 
-<span class="slabel">Applicant Photo</span>
-<input type="file" id="photoInput" accept="image/*">
+    <span class="slabel">Applicant Photo</span>
+    <input type="file" id="photoInput" accept="image/*">
 
-<span class="slabel">Remark</span>
-<textarea id="remark" rows="4"></textarea>
+    <span class="slabel">Remark</span>
+    <textarea id="remark" rows="4"></textarea>
 
-<button type="button" onclick="downloadPDF()">⬇ Download PDF</button>
+    <button type="button" id="downloadButton">⬇ Download PDF</button>
 
 </div>
 
 <!-- CV PREVIEW -->
 <div class="preview-area" id="previewArea">
 
-<div class="scale-wrap" id="scaleWrap">
+    <div class="scale-wrap" id="scaleWrap">
 
-<div id="cv">
+        <div id="cv">
 
-<div class="yellow-border">
+            <div class="yellow-border">
 
-<div class="blue-border">
+                <div class="blue-border">
 
-<!-- HEADER -->
-<div class="header">
+                    <!-- HEADER -->
+                    <div class="header">
 
-    <div class="logo-wrap">
-        <img id="logoImg" src="logo.png" alt="Logo">
-    </div>
+                        <div class="logo-wrap">
+                            <img id="logoImg" src="logo.png" alt="Logo">
+                        </div>
 
-    <div class="company">
+                        <div class="company">
+                            <h1>GREENWAY AGENCIES (PVT) LTD</h1>
 
-        <h1>GREENWAY AGENCIES (PVT) LTD</h1>
+                            <div class="sub">
+                                Manpower Consultants , Government Approved Male &amp; Female Employment Training School
+                            </div>
 
-        <div class="sub">
-            Manpower Consultants , Government Approved Male &amp; Female Employment Training School
+                            <div class="address">
+                                54, Colombo Road, Kurunegala, Sri Lanka.
+                            </div>
+
+                            <div class="phone">
+                                037 7 100 100 &nbsp;–&nbsp; HOTLINE 1350
+                            </div>
+
+                            <div class="email-row">
+                                <span>greens@sltnet.lk</span>
+                                <span>www.greenway.lk</span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="black-line"></div>
+
+                    <div class="cv-title">
+                        Application for Employment In <span id="v_destination">Oman KFC Global</span>
+                    </div>
+
+                    <!-- MAIN ROW -->
+                    <div class="main-row">
+
+                        <div class="left-col">
+
+                            <div class="field">
+                                <div class="f-label">Post Applied For:</div>
+                                <div class="f-line" id="v_post"></div>
+                            </div>
+
+                            <div class="sec-title">Details of Applicant:</div>
+
+                            <div class="field">
+                                <div class="f-label">Full Name:</div>
+                                <div class="f-line" id="v_fullname"></div>
+                            </div>
+
+                            <div class="field">
+                                <div class="f-label">Phone Number:</div>
+                                <div class="f-line" id="v_phone_number"></div>
+                            </div>
+
+                            <div class="field">
+                                <div class="f-label">NIC Number:</div>
+                                <div class="f-line" id="v_nic"></div>
+                            </div>
+
+                            <div class="field">
+                                <div class="f-label">Date of Birth:</div>
+                                <div class="f-line" id="v_dob"></div>
+                            </div>
+
+                            <div class="field">
+                                <div class="f-label">Place of Birth:</div>
+                                <div class="f-line" id="v_birthplace"></div>
+                            </div>
+
+                            <div class="field">
+                                <div class="f-label">Nationality:</div>
+                                <div class="f-line" id="v_nationality"></div>
+                            </div>
+
+                            <div class="field">
+                                <div class="f-label">Religion:</div>
+                                <div class="f-line" id="v_religion"></div>
+                            </div>
+
+                            <div class="field">
+                                <div class="f-label">Weight:</div>
+                                <div class="f-line" id="v_weight"></div>
+                            </div>
+
+                            <div class="field">
+                                <div class="f-label">Height:</div>
+                                <div class="f-line" id="v_height"></div>
+                            </div>
+
+                            <div class="field">
+                                <div class="f-label">Complexion:</div>
+                                <div class="f-line" id="v_complexion"></div>
+                            </div>
+
+                            <div class="field">
+                                <div class="f-label">Civil Status / No of Children:</div>
+                                <div class="f-line" id="v_civil"></div>
+                            </div>
+
+                            <div class="sec-title">Passport Details</div>
+
+                            <div class="field">
+                                <div class="f-label">Number:</div>
+                                <div class="f-line" id="v_passport"></div>
+                            </div>
+
+                            <div class="field-pair">
+                                <div class="field">
+                                    <div class="f-label">Date of Issue:</div>
+                                    <div class="f-line" id="v_issue"></div>
+                                </div>
+
+                                <div class="field">
+                                    <div class="f-label">Date of Expiry:</div>
+                                    <div class="f-line" id="v_expiry"></div>
+                                </div>
+                            </div>
+
+                            <div class="field">
+                                <div class="f-label">Place of Issue:</div>
+                                <div class="f-line" id="v_issueplace"></div>
+                            </div>
+
+                        </div>
+
+                        <!-- RIGHT COLUMN -->
+                        <div class="right-col">
+
+                            <div class="agent-box" id="v_refno"></div>
+
+                            <div class="photo-box" id="photoBox">
+                                Photo
+                                <img id="previewPhoto" src="" alt="">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- LANGUAGE -->
+                    <div class="lang-wrap">
+
+                        <div class="lang-box">
+
+                            <div class="lang-col">
+
+                                <div class="lang-row">
+                                    <div class="lang-name">ENGLISH</div>
+                                    <span class="cb" id="cb_english_Poor"></span><span class="cb-lbl">Poor</span>
+                                    <span class="cb" id="cb_english_Fair"></span><span class="cb-lbl">Fair</span>
+                                    <span class="cb" id="cb_english_Fluent"></span><span class="cb-lbl">Fluent</span>
+                                </div>
+
+                                <div class="lang-row">
+                                    <div class="lang-name">ARABIC</div>
+                                    <span class="cb" id="cb_arabic_Poor"></span><span class="cb-lbl">Poor</span>
+                                    <span class="cb" id="cb_arabic_Fair"></span><span class="cb-lbl">Fair</span>
+                                    <span class="cb" id="cb_arabic_Fluent"></span><span class="cb-lbl">Fluent</span>
+                                </div>
+
+                            </div>
+
+                            <div class="lang-col">
+
+                                <div class="lang-row">
+                                    <div class="lang-name">HINDI</div>
+                                    <span class="cb" id="cb_hindi_Poor"></span><span class="cb-lbl">Poor</span>
+                                    <span class="cb" id="cb_hindi_Fair"></span><span class="cb-lbl">Fair</span>
+                                    <span class="cb" id="cb_hindi_Fluent"></span><span class="cb-lbl">Fluent</span>
+                                </div>
+
+                                <div class="lang-row">
+                                    <div class="lang-name">TAMIL</div>
+                                    <span class="cb" id="cb_tamil_Poor"></span><span class="cb-lbl">Poor</span>
+                                    <span class="cb" id="cb_tamil_Fair"></span><span class="cb-lbl">Fair</span>
+                                    <span class="cb" id="cb_tamil_Fluent"></span><span class="cb-lbl">Fluent</span>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- EDUCATION -->
+                    <div class="education">
+
+                        <div class="sec-title">Education Qualification</div>
+
+                        <div class="edu-row">
+                            <div class="edu-label">G.C.E Ordinary Level</div>
+                            <div class="edu-line" id="v_olevel"></div>
+                        </div>
+
+                        <div class="edu-row">
+                            <div class="edu-label">G.C.E Advance Level</div>
+                            <div class="edu-line" id="v_alevel"></div>
+                        </div>
+
+                        <div class="edu-row">
+                            <div class="edu-label">University Education</div>
+                            <div class="edu-line" id="v_university"></div>
+                        </div>
+
+                    </div>
+
+                    <!-- WORK EXPERIENCE -->
+                    <div class="work">
+
+                        <div class="work-title">Work Experience</div>
+
+                        <div class="work-head">
+                            <div>Country</div>
+                            <div>Job</div>
+                            <div>No of Years</div>
+                        </div>
+
+                        <div class="work-line">
+                            <div id="v_country1"></div>
+                            <div id="v_job1"></div>
+                            <div id="v_years1"></div>
+                        </div>
+
+                        <div class="work-line">
+                            <div id="v_country2"></div>
+                            <div id="v_job2"></div>
+                            <div id="v_years2"></div>
+                        </div>
+
+                    </div>
+
+                    <!-- REMARK -->
+                    <div class="remark-box">
+                        <div class="remark-title">REMARK :</div>
+                        <div id="v_remark" class="remark-content"></div>
+                    </div>
+
+                </div>
+            </div>
         </div>
-
-        <div class="address">
-            54, Colombo Road, Kurunegala, Sri Lanka.
-        </div>
-
-        <div class="phone">
-            037 7 100 100 &nbsp;–&nbsp; HOTLINE 1350
-        </div>
-
-        <div class="email-row">
-            <span>greens@sltnet.lk</span>
-            <span>www.greenway.lk</span>
-        </div>
-
     </div>
-
-</div>
-
-<div class="black-line"></div>
-
-<div class="cv-title">
-    Application for Employment In <span id="v_destination">Oman KFC Global</span>
-</div>
-
-<!-- MAIN ROW -->
-<div class="main-row">
-
-<div class="left-col">
-
-    <div class="field">
-        <div class="f-label">Post Applied For:</div>
-        <div class="f-line" id="v_post"></div>
-    </div>
-
-    <div class="sec-title">Details of Applicant:</div>
-
-    <div class="field">
-        <div class="f-label">Full Name:</div>
-        <div class="f-line" id="v_fullname"></div>
-    </div>
-
-    <div class="field">
-        <div class="f-label">Phone Number:</div>
-        <div class="f-line" id="v_phone_number"></div>
-    </div>
-
-    <div class="field">
-        <div class="f-label">NIC Number:</div>
-        <div class="f-line" id="v_nic"></div>
-    </div>
-
-    <div class="field">
-        <div class="f-label">Date of Birth:</div>
-        <div class="f-line" id="v_dob"></div>
-    </div>
-
-    <div class="field">
-        <div class="f-label">Place of Birth:</div>
-        <div class="f-line" id="v_birthplace"></div>
-    </div>
-
-    <div class="field">
-        <div class="f-label">Nationality:</div>
-        <div class="f-line" id="v_nationality"></div>
-    </div>
-
-    <div class="field">
-        <div class="f-label">Religion:</div>
-        <div class="f-line" id="v_religion"></div>
-    </div>
-
-    <div class="field">
-        <div class="f-label">Weight:</div>
-        <div class="f-line" id="v_weight"></div>
-    </div>
-
-    <div class="field">
-        <div class="f-label">Height:</div>
-        <div class="f-line" id="v_height"></div>
-    </div>
-
-    <div class="field">
-        <div class="f-label">Complexion:</div>
-        <div class="f-line" id="v_complexion"></div>
-    </div>
-
-    <div class="field">
-        <div class="f-label">Civil Status / No of Children:</div>
-        <div class="f-line" id="v_civil"></div>
-    </div>
-
-    <div class="sec-title">Passport Details</div>
-
-    <div class="field">
-        <div class="f-label">Number:</div>
-        <div class="f-line" id="v_passport"></div>
-    </div>
-
-    <div class="field-pair">
-
-        <div class="field">
-            <div class="f-label">Date of Issue:</div>
-            <div class="f-line" id="v_issue"></div>
-        </div>
-
-        <div class="field">
-            <div class="f-label">Date of Expiry:</div>
-            <div class="f-line" id="v_expiry"></div>
-        </div>
-
-    </div>
-
-    <div class="field">
-        <div class="f-label">Place of Issue:</div>
-        <div class="f-line" id="v_issueplace"></div>
-    </div>
-
-</div>
-
-<!-- RIGHT COLUMN -->
-<div class="right-col">
-
-    <div class="agent-box" id="v_refno"></div>
-
-    <div class="photo-box" id="photoBox">
-        Photo
-        <img id="previewPhoto" src="" alt="">
-    </div>
-
-</div>
-
-</div>
-
-<!-- LANGUAGE -->
-<div class="lang-wrap">
-
-<div class="lang-box">
-
-    <div class="lang-col">
-
-        <div class="lang-row">
-            <div class="lang-name">ENGLISH</div>
-            <span class="cb" id="cb_english_Poor"></span><span class="cb-lbl">Poor</span>
-            <span class="cb" id="cb_english_Fair"></span><span class="cb-lbl">Fair</span>
-            <span class="cb" id="cb_english_Fluent"></span><span class="cb-lbl">Fluent</span>
-        </div>
-
-        <div class="lang-row">
-            <div class="lang-name">ARABIC</div>
-            <span class="cb" id="cb_arabic_Poor"></span><span class="cb-lbl">Poor</span>
-            <span class="cb" id="cb_arabic_Fair"></span><span class="cb-lbl">Fair</span>
-            <span class="cb" id="cb_arabic_Fluent"></span><span class="cb-lbl">Fluent</span>
-        </div>
-
-    </div>
-
-    <div class="lang-col">
-
-        <div class="lang-row">
-            <div class="lang-name">HINDI</div>
-            <span class="cb" id="cb_hindi_Poor"></span><span class="cb-lbl">Poor</span>
-            <span class="cb" id="cb_hindi_Fair"></span><span class="cb-lbl">Fair</span>
-            <span class="cb" id="cb_hindi_Fluent"></span><span class="cb-lbl">Fluent</span>
-        </div>
-
-        <div class="lang-row">
-            <div class="lang-name">TAMIL</div>
-            <span class="cb" id="cb_tamil_Poor"></span><span class="cb-lbl">Poor</span>
-            <span class="cb" id="cb_tamil_Fair"></span><span class="cb-lbl">Fair</span>
-            <span class="cb" id="cb_tamil_Fluent"></span><span class="cb-lbl">Fluent</span>
-        </div>
-
-    </div>
-
-</div>
-</div>
-
-<!-- EDUCATION -->
-<div class="education">
-
-    <div class="sec-title">Education Qualification</div>
-
-    <div class="edu-row">
-        <div class="edu-label">G.C.E Ordinary Level</div>
-        <div class="edu-line" id="v_olevel"></div>
-    </div>
-
-    <div class="edu-row">
-        <div class="edu-label">G.C.E Advance Level</div>
-        <div class="edu-line" id="v_alevel"></div>
-    </div>
-
-    <div class="edu-row">
-        <div class="edu-label">University Education</div>
-        <div class="edu-line" id="v_university"></div>
-    </div>
-
-</div>
-
-<!-- WORK EXPERIENCE -->
-<div class="work">
-
-    <div class="work-title">Work Experience</div>
-
-    <div class="work-head">
-        <div>Country</div>
-        <div>Job</div>
-        <div>No of Years</div>
-    </div>
-
-    <div class="work-line">
-        <div id="v_country1"></div>
-        <div id="v_job1"></div>
-        <div id="v_years1"></div>
-    </div>
-
-    <div class="work-line">
-        <div id="v_country2"></div>
-        <div id="v_job2"></div>
-        <div id="v_years2"></div>
-    </div>
-
-</div>
-
-<!-- REMARK -->
-<div class="remark-box">
-
-    <div class="remark-title">REMARK :</div>
-    <div id="v_remark" class="remark-content"></div>
-
-</div>
-
-</div>
-</div>
-</div>
-</div>
 </div>
 
 <script>
-
 /* SCALE CV TO FIT PREVIEW AREA */
-
 function scaleCv() {
-
     const area = document.getElementById('previewArea');
     const cv = document.getElementById('cv');
     const wrap = document.getElementById('scaleWrap');
 
-    const availW = area.clientWidth - 40;
-    const availH = area.clientHeight - 40;
+    const availW = Math.max(100, area.clientWidth - 40);
+    const availH = Math.max(100, area.clientHeight - 40);
 
     const scaleX = availW / 794;
     const scaleY = availH / 1123;
-
     const scale = Math.min(scaleX, scaleY, 1);
 
     cv.style.transform = 'scale(' + scale + ')';
@@ -956,28 +954,25 @@ function scaleCv() {
 window.addEventListener('load', scaleCv);
 window.addEventListener('resize', scaleCv);
 
-
 /* TEXT BINDING */
+function bind(inputId, viewId) {
+    const input = document.getElementById(inputId);
+    const output = document.getElementById(viewId);
 
-function bind(inp, view) {
+    if (!input || !output) return;
 
-    const input = document.getElementById(inp);
-    const output = document.getElementById(view);
+    const update = function() {
+        output.innerText = input.value;
+    };
 
-    if (input && output) {
-        input.addEventListener('input', function() {
-            output.innerText = this.value;
-        });
-    }
+    input.addEventListener('input', update);
+    update();
 }
 
-
 /* DESTINATION */
-
 const DEFAULT_DESTINATION = 'Oman KFC Global';
 
 function syncDestination() {
-
     const destination = document.getElementById('destination');
 
     document.getElementById('v_destination').innerText =
@@ -985,12 +980,9 @@ function syncDestination() {
 }
 
 document.getElementById('destination').addEventListener('input', syncDestination);
-
 syncDestination();
 
-
 /* INPUT FIELD BINDINGS */
-
 [
     'post',
     'fullname',
@@ -1022,11 +1014,8 @@ syncDestination();
     bind(id, 'v_' + id);
 });
 
-
 /* REFERENCE NUMBER */
-
 function fitRefNo() {
-
     const box = document.getElementById('v_refno');
     let size = 26;
 
@@ -1039,19 +1028,13 @@ function fitRefNo() {
 }
 
 document.getElementById('refno').addEventListener('input', function() {
-
     document.getElementById('v_refno').innerText = this.value;
-
     fitRefNo();
 });
 
-
 /* LANGUAGE CHECKBOXES */
-
 function updateLang(lang) {
-
     ['Poor', 'Fair', 'Fluent'].forEach(function(level) {
-
         const cb = document.getElementById('cb_' + lang + '_' + level);
 
         if (cb) {
@@ -1062,191 +1045,207 @@ function updateLang(lang) {
     });
 }
 
+['english', 'arabic', 'hindi', 'tamil'].forEach(function(lang) {
+    document.getElementById(lang + '_level').addEventListener('change', function() {
+        updateLang(lang);
+    });
+});
 
 /* PHOTO UPLOAD */
-
-document.getElementById('photoInput').addEventListener('change', function(e) {
-
-    const file = e.target.files[0];
+document.getElementById('photoInput').addEventListener('change', function(event) {
+    const file = event.target.files[0];
 
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
         alert('Please select a valid image.');
+        this.value = '';
         return;
     }
 
     const reader = new FileReader();
 
-    reader.onload = function(event) {
-
+    reader.onload = function(loadEvent) {
         const img = document.getElementById('previewPhoto');
-
-        img.src = event.target.result;
+        img.src = loadEvent.target.result;
         img.style.display = 'block';
-
         document.getElementById('photoBox').style.color = 'transparent';
     };
 
     reader.readAsDataURL(file);
 });
 
+/* WAIT FOR ALL IMAGES IN AN ELEMENT */
+async function waitForImages(element) {
+    const images = Array.from(element.querySelectorAll('img'));
 
+    await Promise.all(images.map(async function(img) {
+        if (!img.src) return;
 
-/* DOWNLOAD FULL A4 PDF - FIXED */
+        if (!img.complete) {
+            await new Promise(function(resolve) {
+                img.onload = resolve;
+                img.onerror = resolve;
+            });
+        }
 
+        if (img.complete && img.naturalWidth > 0 && img.decode) {
+            try {
+                await img.decode();
+            } catch (error) {
+                // Continue export if a browser cannot decode an image.
+            }
+        }
+    }));
+}
+
+/* DOWNLOAD FULL A4 PDF */
 async function downloadPDF() {
+    const originalCv = document.getElementById('cv');
+    const button = document.getElementById('downloadButton');
 
-    const cv = document.getElementById('cv');
-    const form = document.querySelector('.form-panel');
-    const area = document.getElementById('previewArea');
-    const wrap = document.getElementById('scaleWrap');
-    const button = document.querySelector('.form-panel button');
-
-    // Save original styles
-    const originalStyles = {
-        body: document.body.style.cssText,
-        form: form.style.cssText,
-        area: area.style.cssText,
-        wrap: wrap.style.cssText,
-        cv: cv.style.cssText
-    };
+    let exportHost = null;
 
     button.disabled = true;
     button.innerText = 'Generating PDF...';
 
     try {
+        if (typeof window.html2canvas !== 'function') {
+            throw new Error('html2canvas did not load. Check your internet connection and refresh.');
+        }
 
-        // Remove preview layout restrictions
-        document.body.style.display = 'block';
-        document.body.style.width = '794px';
-        document.body.style.height = 'auto';
-        document.body.style.overflow = 'visible';
+        if (!window.jspdf || typeof window.jspdf.jsPDF !== 'function') {
+            throw new Error('jsPDF did not load. Check your internet connection and refresh.');
+        }
 
-        // Hide form panel
-        form.style.display = 'none';
+        // Create a separate export stage with a fixed 794px page width.
+        // This avoids the preview panel, flex layout and preview scaling.
+        exportHost = document.createElement('div');
 
-        // Reset preview area
-        area.style.cssText = `
-            display: block;
-            position: static;
-            margin: 0;
-            padding: 0;
-            width: 794px;
-            height: auto;
-            overflow: visible;
-        `;
+        exportHost.id = 'pdfExportHost';
+        exportHost.style.cssText = [
+            'position:fixed',
+            'left:0',
+            'top:0',
+            'width:794px',
+            'height:1123px',
+            'padding:0',
+            'margin:0',
+            'overflow:hidden',
+            'background:#efefef',
+            'z-index:2147483647',
+            'pointer-events:none'
+        ].join(';');
 
-        // Reset wrapper
-        wrap.style.cssText = `
-            display: block;
-            width: 794px;
-            height: 1123px;
-            margin: 0;
-            padding: 0;
-            transform: none;
-        `;
+        const exportClone = originalCv.cloneNode(true);
+        exportClone.removeAttribute('id');
+        exportClone.style.cssText = [
+            'display:block',
+            'position:absolute',
+            'left:0',
+            'top:0',
+            'width:794px',
+            'min-width:794px',
+            'max-width:794px',
+            'height:1123px',
+            'min-height:1123px',
+            'max-height:1123px',
+            'margin:0',
+            'padding:8px',
+            'transform:none',
+            'transform-origin:top left',
+            'overflow:hidden',
+            'background:#efefef'
+        ].join(';');
 
-        // Reset CV dimensions and scaling
-        cv.style.cssText += `
-            width: 794px;
-            height: 1123px;
-            min-width: 794px;
-            max-width: 794px;
-            transform: none !important;
-            transform-origin: top left;
-            margin: 0;
-            position: relative;
-            overflow: hidden;
-        `;
+        exportHost.appendChild(exportClone);
+        document.body.appendChild(exportHost);
 
-        // Wait for images and browser layout
-        await new Promise(resolve => requestAnimationFrame(resolve));
+        // Make sure the copied CV has its final layout and images.
+        await new Promise(function(resolve) {
+            requestAnimationFrame(function() {
+                requestAnimationFrame(resolve);
+            });
+        });
 
         if (document.fonts && document.fonts.ready) {
             await document.fonts.ready;
         }
 
-        const images = Array.from(cv.querySelectorAll('img'));
+        await waitForImages(exportClone);
 
-        await Promise.all(images.map(img => {
-            if (img.complete) return Promise.resolve();
+        // Capture the full 794 x 1123 CSS-pixel CV.
+        const canvas = await window.html2canvas(exportClone, {
+            width: 794,
+            height: 1123,
+            scale: 2,
+            backgroundColor: '#efefef',
+            useCORS: true,
+            allowTaint: false,
+            logging: false,
+            scrollX: 0,
+            scrollY: 0,
+            windowWidth: 1200,
+            windowHeight: 1400
+        });
 
-            return new Promise(resolve => {
-                img.onload = resolve;
-                img.onerror = resolve;
-            });
-        }));
+        if (!canvas || canvas.width < 1000 || canvas.height < 1000) {
+            throw new Error(
+                'The captured CV image has unexpected dimensions: ' +
+                (canvas ? canvas.width + ' x ' + canvas.height : 'no canvas')
+            );
+        }
+
+        // Remove export stage after the image has been captured.
+        exportHost.remove();
+        exportHost = null;
+
+        // Build an exact A4 portrait PDF.
+        const jsPDF = window.jspdf.jsPDF;
+        const pdf = new jsPDF({
+            orientation: 'portrait',
+            unit: 'mm',
+            format: 'a4',
+            compress: true
+        });
+
+        const imageData = canvas.toDataURL('image/jpeg', 0.98);
+
+        // A4 page is exactly 210 x 297 mm.
+        pdf.addImage(
+            imageData,
+            'JPEG',
+            0,
+            0,
+            210,
+            297,
+            undefined,
+            'FAST'
+        );
 
         const post = document.getElementById('post').value.trim();
-
         const filename = (post || 'greenway_cv')
             .replace(/[\\/:*?"<>|]/g, '_') + '.pdf';
 
-        const options = {
-
-            margin: 0,
-
-            filename: filename,
-
-            image: {
-                type: 'jpeg',
-                quality: 1
-            },
-
-            html2canvas: {
-                scale: 2,
-                useCORS: true,
-                allowTaint: false,
-                backgroundColor: '#efefef',
-                logging: false,
-                scrollX: 0,
-                scrollY: 0,
-                windowWidth: 794,
-                windowHeight: 1123
-            },
-
-            jsPDF: {
-                unit: 'mm',
-                format: 'a4',
-                orientation: 'portrait',
-                compress: true
-            },
-
-            pagebreak: {
-                mode: []
-            }
-        };
-
-        // Generate PDF
-        await html2pdf()
-            .set(options)
-            .from(cv)
-            .save();
+        pdf.save(filename);
 
     } catch (error) {
-
         console.error('PDF generation error:', error);
-
-        alert('PDF generation failed. Please try again.');
+        alert('PDF generation failed: ' + error.message);
 
     } finally {
-
-        // Restore original page styles
-        document.body.style.cssText = originalStyles.body;
-        form.style.cssText = originalStyles.form;
-        area.style.cssText = originalStyles.area;
-        wrap.style.cssText = originalStyles.wrap;
-        cv.style.cssText = originalStyles.cv;
-
-        scaleCv();
+        if (exportHost && exportHost.parentNode) {
+            exportHost.remove();
+        }
 
         button.disabled = false;
         button.innerText = '⬇ Download PDF';
+        scaleCv();
     }
 }
 
-
+/* DOWNLOAD BUTTON */
+document.getElementById('downloadButton').addEventListener('click', downloadPDF);
 </script>
 
 </body>
